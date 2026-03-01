@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soonelook Premium Store</title>
+    <style>
+        :root {
+            --bg: #0b1118;
+            --card-bg: #1c2733;
+            --accent: #2481cc;
+            --tg-link: #40a7e3;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* Анимация заголовка */
+        h1 {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 5px #2481cc; }
+            to { text-shadow: 0 0 20px #2481cc, 0 0 30px #00d4ff; }
+        }
+
+        /* Категории */
+        .categories {
+            display: flex; gap: 12px; margin: 30px 0;
+            overflow-x: auto; width: 100%; max-width: 800px;
+            padding: 10px;
+        }
+
+        .cat-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--accent);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.4s;
+            white-space: nowrap;
+        }
+
+        .cat-btn:hover, .cat-btn.active {
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--accent);
+            transform: scale(1.1);
+        }
+
+        /* Сетка с анимацией */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: translateY(50px);
+            animation: appear 0.6s forwards;
+        }
+
+        @keyframes appear {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card:hover {
+            transform: translateY(-15px) rotateZ(1deg);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .card img {
+            width: 100%; height: 180px;
+            border-radius: 20px;
+            object-fit: cover;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .price {
+            font-size: 1.8rem; font-weight: 900;
+            color: #fff; margin: 15px 0;
+            display: block;
+        }
+
+        .buy-btn {
+            background: linear-gradient(45deg, var(--accent), #00d4ff);
+            color: white; text-decoration: none;
+            display: block; padding: 15px;
+            border-radius: 15px; font-weight: bold;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .buy-btn:hover { letter-spacing: 2px; filter: brightness(1.2); }
+
+        footer {
+            margin-top: 80px; padding: 40px;
+            background: rgba(28, 39, 51, 0.8);
+            width: 100%; border-radius: 40px 40px 0 0;
+            text-align: center;
+        }
+
+        .tg-admin {
+            font-size: 1.5rem; color: var(--tg-link);
+            text-decoration: none; font-weight: bold;
+            display: inline-block; margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .tg-admin:hover { transform: scale(1.2); color: white; }
+    </style>
+</head>
+<body>
+
+    <h1>Soonelook Store</h1>
+    <p style="color: #708499;">Premium Telegram Accounts Only</p>
+
+    <div class="categories" id="cats">
+        <button class="cat-btn active" onclick="render('all')">Все товары</button>
+        <button class="cat-btn" onclick="render('UA')">Украина 🇺🇦</button>
+        <button class="cat-btn" onclick="render('USA')">США 🇺🇸</button>
+        <button class="cat-btn" onclick="render('Old')">Отлежка 🕰️</button>
+    </div>
+
+    <div class="shop-grid" id="grid"></div>
+
+    <footer>
+        <span>Есть вопросы? Пиши владельцу:</span><br>
+        <a href="tg://resolve?domain=Soonelook" class="tg-admin">@Soonelook</a>
+    </footer>
+
+    <script>
+        // Имитация данных из бота
+        const products = [
+            { name: "UA Premium 2022", cat: "UA", price: "250 грн", img: "https://placehold.jp" },
+            { name: "USA SMS-Active", cat: "USA", price: "65 грн", img: "https://placehold.jp" },
+            { name: "Old Trust 2021", cat: "Old", price: "190 грн", img: "https://placehold.jp" },
+            { name: "UA Mix High Trust", cat: "UA", price: "120 грн", img: "https://placehold.jp" }
+        ];
+
+        function render(filter) {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            
+            // Смена активной кнопки
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.includes(filter) || (filter === 'all' && btn.innerText === 'Все товары'));
+            });
+
+            const filtered = filter === 'all' ? products : products.filter(p => p.cat === filter);
+
+            filtered.forEach((p, i) => {
+                const msg = encodeURIComponent(`Привет! Хочу купить: ${p.name} за ${p.price}`);
+                const card = `
+                    <div class="card" style="animation-delay: ${i * 0.1}s">
+                        <img src="${p.img}" alt="img">
+                        <h3 style="margin:0">${p.name}</h3>
+                        <span class="price">${p.price}</span>
+                        <a href="tg://resolve?domain=Soonelook&text=${msg}" class="buy-btn">КУПИТЬ СЕЙЧАС</a>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        render('all');
+    </script>
+</body>
+</html>
